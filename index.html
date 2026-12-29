@@ -142,9 +142,9 @@ input.fld:focus,textarea.fld:focus,select.fld:focus{outline:none;border-color:va
     <div class="eyebrow">WENCHANG CHICKEN TRIAL · VOL.01 · FIELD OBSERVATION</div>
     <h1>文昌鸡饲养试验 · 死淘看板</h1>
     <div class="sub">
-      <span>进鸡 <b>2026-12-04</b></span>
-      <span>预计出栏 <b>2027-04-02</b>（120 日龄）</span>
-      <span>初始存栏 <b>3,900</b> 只/棚</span>
+      <span>7/8号进鸡 <b>2026-12-04</b></span>
+      <span>18/19号进鸡 <b>2026-12-18</b></span>
+      <span>初始存栏 <b>3900 / 3500 / 4200</b> 只</span>
       <span>饲养员 <b>陈春联</b></span>
     </div>
   </div>
@@ -159,7 +159,7 @@ input.fld:focus,textarea.fld:focus,select.fld:focus{outline:none;border-color:va
   <div class="sec">
     <div class="sec-head" style="margin-bottom:12px;padding-bottom:8px">
       <h2><span class="idx">FIG. 01</span>累计死淘率曲线</h2>
-      <span class="tip">分母 = 初始存栏 3,900</span>
+      <span class="tip">分母 = 各棚初始存栏</span>
     </div>
     <div class="chart-wrap"><canvas id="cumChart"></canvas></div>
   </div>
@@ -180,7 +180,7 @@ input.fld:focus,textarea.fld:focus,select.fld:focus{outline:none;border-color:va
   <div class="tbl-scroll" id="dataTable"></div>
   <div class="toolbar">
     <button class="btn" onclick="addRow()">＋ 补录一行</button>
-    <span class="hint">补录行自动取当前最大日龄＋1，日期顺延一天；累计死淘率 = 截至当日累计(死亡+淘汰) ÷ 3,900</span>
+    <span class="hint">补录行自动按上一行日期顺延；累计死淘率 = 截至当日累计(死亡+淘汰) ÷ 本棚初始存栏</span>
   </div>
 </div>
 <div class="sec">
@@ -243,7 +243,7 @@ input.fld:focus,textarea.fld:focus,select.fld:focus{outline:none;border-color:va
     <label class="btn" style="display:inline-block">导入数据 (JSON)<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
     <button class="btn warnb" onclick="resetAll()">恢复初始数据</button>
   </div>
-  <div class="hint" style="margin-top:10px">所有修改自动保存在当前浏览器本地。修改数据后需同步到另一台设备时，用「导出 → 导入」交接，或直接告诉我帮您统一更新。</div>
+  <div class="hint" style="margin-top:10px">当前底稿版本：2026-12-29 最新工人记录表。网页上的手动修改自动保存在当前浏览器本地，跨设备同步可用「导出 → 导入」，或直接告诉我统一更新线上底稿。</div>
 </div>
 <div class="foot">HAINAN · WENCHANG · POULTRY FIELD STATION</div>
 </div>
@@ -293,71 +293,28 @@ input.fld:focus,textarea.fld:focus,select.fld:focus{outline:none;border-color:va
 <div class="toast" id="toast"></div>
 <script>
 const SENSOR_CONFIG = { apiBase: "", refreshSec: 300 };
-const D0 = {
-  sheds: {
-    "7": { rows: [
-      {day:1,date:"12-04",death:5,cull:0,feed:""},{day:2,date:"12-05",death:6,cull:3,feed:"1"},
-      {day:3,date:"12-06",death:3,cull:4,feed:"1"},{day:4,date:"12-07",death:6,cull:8,feed:""},
-      {day:5,date:"12-08",death:4,cull:5,feed:"1"},{day:6,date:"12-09",death:5,cull:6,feed:"1"},
-      {day:7,date:"12-10",death:3,cull:2,feed:"1"},{day:8,date:"12-11",death:4,cull:3,feed:"1"},
-      {day:9,date:"12-12",death:3,cull:2,feed:"2"},{day:10,date:"12-13",death:3,cull:1,feed:"2"},
-      {day:11,date:"12-14",death:1,cull:2,feed:"1"},{day:12,date:"12-15",death:0,cull:3,feed:"2"},
-      {day:13,date:"12-16",death:1,cull:2,feed:"2"},{day:14,date:"12-17",death:2,cull:1,feed:"1"},
-      {day:15,date:"12-18",death:2,cull:4,feed:"2"},{day:16,date:"12-19",death:2,cull:3,feed:"1"},
-      {day:17,date:"12-20",death:0,cull:4,feed:"2"},{day:18,date:"12-21",death:2,cull:3,feed:"2"},
-      {day:19,date:"12-22",death:2,cull:4,feed:"1"},{day:20,date:"12-23",death:1,cull:3,feed:"2"},
-      {day:21,date:"12-24",death:2,cull:5,feed:"3"},{day:22,date:"12-25",death:4,cull:3,feed:"2"},
-      {day:23,date:"12-26",death:5,cull:6,feed:"3"}
-    ]},
-    "8": { rows: [
-      {day:2,date:"12-05",death:7,cull:0,feed:"1"},{day:3,date:"12-06",death:5,cull:3,feed:"1"},
-      {day:4,date:"12-07",death:4,cull:5,feed:"1"},{day:5,date:"12-08",death:4,cull:5,feed:"1"},
-      {day:6,date:"12-09",death:3,cull:14,feed:"1"},{day:7,date:"12-10",death:3,cull:0,feed:"1"},
-      {day:8,date:"12-11",death:2,cull:1,feed:"1"},{day:9,date:"12-12",death:3,cull:4,feed:"2"},
-      {day:10,date:"12-13",death:4,cull:3,feed:"1"},{day:11,date:"12-14",death:2,cull:3,feed:"2"},
-      {day:12,date:"12-15",death:1,cull:2,feed:"1"},{day:13,date:"12-16",death:0,cull:1,feed:"1"},
-      {day:14,date:"12-17",death:2,cull:18,feed:"2",abnormal:"狗咬死/叼走18只"},
-      {day:15,date:"12-18",death:3,cull:2,feed:"2"},{day:16,date:"12-19",death:3,cull:1,feed:"1"},
-      {day:17,date:"12-20",death:2,cull:3,feed:"2"},{day:18,date:"12-21",death:3,cull:4,feed:"2"},
-      {day:19,date:"12-22",death:3,cull:5,feed:"1"},{day:20,date:"12-23",death:2,cull:4,feed:"2"},
-      {day:21,date:"12-24",death:3,cull:0,feed:"2"},{day:22,date:"12-25",death:5,cull:6,feed:"2"},
-      {day:23,date:"12-26",death:0,cull:43,feed:"3",abnormal:"疑似惊群应激，一次性淘汰43只"}
-    ]},
-    "18": { rows: [
-      {day:16,date:"12-19",death:8,cull:0,feed:"1"},{day:17,date:"12-20",death:9,cull:0,feed:""},
-      {day:18,date:"12-21",death:13,cull:0,feed:"1"},{day:19,date:"12-22",death:9,cull:0,feed:"1"},
-      {day:20,date:"12-23",death:8,cull:0,feed:""},{day:21,date:"12-24",death:13,cull:0,feed:"1"},
-      {day:22,date:"12-25",death:9,cull:0,feed:"1"},{day:23,date:"12-26",death:12,cull:0,feed:"2"}
-    ]},
-    "19": { rows: [] }
-  },
-  meds: [
-    {date:"2026-12-05",shed:"7、8、18、19",stage:"2-4日龄",drug:"马速极舒康1包、恩诺沙星1包，饮水，一天一个舍、连用3日",who:""},
-    {date:"2026-12-08",shed:"7、8、18、19",stage:"5-7日龄",drug:"阿莫西林1包、四黄止痢3/1包，一天一个舍、连用3天",who:""},
-    {date:"2027-03-19",shed:"全部",stage:"106-120日龄",drug:"停药期：不使用任何药物",who:""}
-  ],
-  events: [
-    {date:"2026-12-04",shed:"全部",type:"node",text:"进鸡，每棚 3,900 只，饲养员陈春联，预计 2027-04-02（120 日龄）出栏"},
-    {date:"2026-12-17",shed:"8",type:"alert",text:"狗咬死/叼走肉鸡 18 只（当日淘汰栏记 18 只）"},
-    {date:"2026-12-19",shed:"18",type:"warn",text:"18号棚自 16 日龄起才有记录，此前日龄无记录；16–23 日龄日均死亡约 10 只，明显高于同期其他棚，需重点关注"},
-    {date:"2026-12-26",shed:"8",type:"alert",text:"疑似惊群应激，一次性淘汰 43 只，为试验期单日最大死淘"}
-  ]
-};
+const D0 = {"sheds":{"7":{"rows":[{"day":1,"date":"12-04","death":5,"cull":0,"feed":"","abnormal":""},{"day":2,"date":"12-05","death":6,"cull":3,"feed":"1","abnormal":""},{"day":3,"date":"12-06","death":3,"cull":4,"feed":"1","abnormal":""},{"day":4,"date":"12-07","death":6,"cull":8,"feed":"","abnormal":""},{"day":5,"date":"12-08","death":4,"cull":5,"feed":"1","abnormal":""},{"day":6,"date":"12-09","death":5,"cull":6,"feed":"1","abnormal":""},{"day":7,"date":"12-10","death":3,"cull":2,"feed":"1","abnormal":""},{"day":8,"date":"12-11","death":4,"cull":3,"feed":"1","abnormal":""},{"day":9,"date":"12-12","death":3,"cull":2,"feed":"2","abnormal":""},{"day":10,"date":"12-13","death":3,"cull":1,"feed":"2","abnormal":""},{"day":11,"date":"12-14","death":1,"cull":2,"feed":"1","abnormal":""},{"day":12,"date":"12-15","death":0,"cull":3,"feed":"2","abnormal":""},{"day":13,"date":"12-16","death":1,"cull":2,"feed":"2","abnormal":""},{"day":14,"date":"12-17","death":2,"cull":1,"feed":"1","abnormal":""},{"day":15,"date":"12-18","death":2,"cull":4,"feed":"2","abnormal":""},{"day":16,"date":"12-19","death":2,"cull":3,"feed":"1","abnormal":""},{"day":17,"date":"12-20","death":0,"cull":4,"feed":"2","abnormal":""},{"day":18,"date":"12-21","death":2,"cull":3,"feed":"2","abnormal":""},{"day":19,"date":"12-22","death":2,"cull":4,"feed":"1","abnormal":""},{"day":20,"date":"12-23","death":1,"cull":3,"feed":"2","abnormal":""},{"day":21,"date":"12-24","death":2,"cull":5,"feed":"3","abnormal":""},{"day":22,"date":"12-25","death":4,"cull":3,"feed":"2","abnormal":""},{"day":23,"date":"12-26","death":5,"cull":6,"feed":"3","abnormal":""},{"day":24,"date":"12-27","death":86,"cull":0,"feed":"3","abnormal":"狗吃"},{"day":25,"date":"12-28","death":4,"cull":6,"feed":"2","abnormal":""}]},"8":{"rows":[{"day":2,"date":"12-05","death":7,"cull":0,"feed":"1","abnormal":""},{"day":3,"date":"12-06","death":5,"cull":3,"feed":"1","abnormal":""},{"day":4,"date":"12-07","death":4,"cull":5,"feed":"1","abnormal":""},{"day":5,"date":"12-08","death":4,"cull":5,"feed":"1","abnormal":""},{"day":6,"date":"12-09","death":3,"cull":14,"feed":"1","abnormal":""},{"day":7,"date":"12-10","death":3,"cull":0,"feed":"1","abnormal":""},{"day":8,"date":"12-11","death":2,"cull":1,"feed":"1","abnormal":""},{"day":9,"date":"12-12","death":3,"cull":4,"feed":"2","abnormal":""},{"day":10,"date":"12-13","death":4,"cull":3,"feed":"1","abnormal":""},{"day":11,"date":"12-14","death":2,"cull":3,"feed":"2","abnormal":""},{"day":12,"date":"12-15","death":1,"cull":2,"feed":"1","abnormal":""},{"day":13,"date":"12-16","death":0,"cull":1,"feed":"1","abnormal":""},{"day":14,"date":"12-17","death":2,"cull":18,"feed":"2","abnormal":"狗吃（记于淘汰栏）"},{"day":15,"date":"12-18","death":3,"cull":2,"feed":"2","abnormal":""},{"day":16,"date":"12-19","death":3,"cull":1,"feed":"1","abnormal":""},{"day":17,"date":"12-20","death":2,"cull":3,"feed":"2","abnormal":""},{"day":18,"date":"12-21","death":3,"cull":4,"feed":"2","abnormal":""},{"day":19,"date":"12-22","death":3,"cull":5,"feed":"1","abnormal":""},{"day":20,"date":"12-23","death":2,"cull":4,"feed":"2","abnormal":""},{"day":21,"date":"12-24","death":3,"cull":0,"feed":"2","abnormal":""},{"day":22,"date":"12-25","death":5,"cull":6,"feed":"2","abnormal":""},{"day":23,"date":"12-26","death":0,"cull":43,"feed":"3","abnormal":"吓死（记于淘汰栏）"},{"day":24,"date":"12-27","death":0,"cull":31,"feed":"3","abnormal":""},{"day":25,"date":"12-28","death":2,"cull":5,"feed":"3","abnormal":""}]},"18":{"rows":[{"day":2,"date":"12-19","death":6,"cull":0,"feed":"1","abnormal":""},{"day":3,"date":"12-20","death":11,"cull":0,"feed":"","abnormal":""},{"day":4,"date":"12-21","death":11,"cull":0,"feed":"","abnormal":"关节肿"},{"day":5,"date":"12-22","death":34,"cull":0,"feed":"","abnormal":"关节肿"},{"day":6,"date":"12-23","death":15,"cull":0,"feed":"","abnormal":""},{"day":7,"date":"12-24","death":11,"cull":0,"feed":"1","abnormal":""},{"day":8,"date":"12-25","death":7,"cull":0,"feed":"1","abnormal":""},{"day":9,"date":"12-26","death":9,"cull":0,"feed":"2","abnormal":""},{"day":10,"date":"12-27","death":2,"cull":0,"feed":"2","abnormal":""},{"day":11,"date":"12-28","death":4,"cull":0,"feed":"","abnormal":"原表日龄栏未填，按日期顺推"}]},"19":{"rows":[{"day":1,"date":"12-19","death":8,"cull":0,"feed":"1","abnormal":""},{"day":2,"date":"12-20","death":9,"cull":0,"feed":"","abnormal":""},{"day":3,"date":"12-21","death":13,"cull":0,"feed":"1","abnormal":"关节肿"},{"day":4,"date":"12-22","death":21,"cull":0,"feed":"1","abnormal":"关节肿"},{"day":5,"date":"12-23","death":17,"cull":0,"feed":"","abnormal":""},{"day":6,"date":"12-24","death":9,"cull":0,"feed":"1","abnormal":""},{"day":7,"date":"12-25","death":9,"cull":0,"feed":"1","abnormal":""},{"day":8,"date":"12-26","death":12,"cull":0,"feed":"2","abnormal":""},{"day":9,"date":"12-27","death":3,"cull":0,"feed":"2","abnormal":"原表日龄栏填24，按连续日龄校正"},{"day":10,"date":"12-28","death":4,"cull":0,"feed":"","abnormal":"原表日龄栏填25，按连续日龄校正"}]}},"meds":[{"date":"2026-12-05","shed":"7、8（计划）","stage":"2-4日龄","drug":"马速极舒康1包、恩诺沙星1包，饮水一天一个舍、连用3日","who":""},{"date":"2026-12-08","shed":"7、8（计划）","stage":"5-7日龄","drug":"阿莫西林1包、四黄止痢3/1包，一天一个舍、连用3天","who":""},{"date":"2026-12-25","shed":"7","stage":"21–23日龄","drug":"球虫药（盲肠球虫）——表1记录于12-25、12-26","who":""},{"date":"2027-03-19","shed":"7、8（18、19号棚顺延）","stage":"106–120日龄","drug":"停药期：不使用任何药物","who":""}],"events":[{"date":"2026-12-04","shed":"7、8","type":"node","text":"7号、8号棚进鸡，每棚 3,900 只，饲养员陈春联（预计 2027-04-02 出栏）"},{"date":"2026-12-17","shed":"8","type":"alert","text":"狗吃 18 只（原表记于淘汰栏“18（狗吃）”）"},{"date":"2026-12-18","shed":"18、19","type":"node","text":"18号棚进鸡 3,500 只、19号棚进鸡 4,200 只（表头进鸡日期均为 2026-12-18）"},{"date":"2026-12-21","shed":"18、19","type":"warn","text":"18号、19号棚相继记录“关节肿”：18号棚第4–5日龄死 11、34 只；19号棚第3–5日龄死 13、21、17 只，幼雏早期关节病变伴死亡偏高，需重点排查"},{"date":"2026-12-26","shed":"8","type":"alert","text":"一次性淘汰 43 只（原表记“43（吓死）”）"},{"date":"2026-12-27","shed":"7","type":"alert","text":"死亡栏记录“86（狗吃）”，单日死亡 86 只，为本批试验单日最大死亡事件；同日8号棚另有淘汰 31 只"}]};
+const SEED_VER = "2026-12-29-a";
 const KEY = "wc_chicken_board_v1";
 let D;
 try { D = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ D = null; }
-if (!D) D = JSON.parse(JSON.stringify(D0));
+if (!D || D._seedVer !== SEED_VER) { D = JSON.parse(JSON.stringify(D0)); D._seedVer = SEED_VER; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){} }
 D.events = (D.events||[]).filter(e=>!e.auto);
 const save = () => localStorage.setItem(KEY, JSON.stringify(D));
 const SHEDS = ["7","8","18","19"];
 const SHED_COLOR = {"7":"#1f4a38","8":"#345c7c","18":"#b07d3c","19":"#6d5284"};
-const INIT = 3900, START = new Date("2026-12-04T00:00:00");
+const SHED_INIT = {"7":3900,"8":3900,"18":3500,"19":4200}, START = new Date("2026-12-04T00:00:00"), START2 = new Date("2026-12-18T00:00:00");
+const CARD_NOTE = {
+  "7": "12-27 死亡栏记“86（狗吃）”，单日死亡 86 只",
+  "8": "12-17 狗吃 18 只；12-26 吓死/淘汰 43 只；12-27 淘汰 31 只",
+  "18": "第 4–5 日龄出现关节肿，第 5 日龄单日死亡 34 只",
+  "19": "第 3–5 日龄死亡偏高（13/21/17 只），伴关节肿记录"
+};
 let activeShed = "7";
 let cumChart, dailyChart, wxChart;
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function dayAge(){ return Math.floor((new Date(todayStr()+"T00:00:00") - START)/86400000)+1; }
-function dateOf(d){ const dt=new Date(START.getTime()+(d-1)*86400000); return String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); }
-function fullDate(mmdd){ return "2026-"+mmdd; }
+function fullDate(mmdd){ return (mmdd.startsWith("12")?"2026-":"2027-")+mmdd; }
 function dowStr(ds){ const w=["日","一","二","三","四","五","六"][new Date(ds+"T00:00:00").getDay()]; return "星期"+w; }
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1800); }
 function stat(shed){
@@ -367,7 +324,7 @@ function stat(shed){
     if(r.day>maxDay){maxDay=r.day; lastDate=r.date;}
     if(r.abnormal) notes.push(r);
   }
-  return {death,cull,total:death+cull,rate:(death+cull)/INIT*100,maxDay,lastDate,notes};
+  return {death,cull,total:death+cull,rate:(death+cull)/SHED_INIT[shed]*100,maxDay,lastDate,notes};
 }
 function cumSeries(shed){
   let c=0; return D.sheds[shed].rows.slice().sort((a,b)=>a.day-b.day).map(r=>{c+=(+r.death||0)+(+r.cull||0); return {day:r.day,cum:c};});
@@ -375,21 +332,21 @@ function cumSeries(shed){
 function renderSheds(){
   const ds=todayStr(), da=dayAge();
   document.getElementById("todayLine").textContent=ds.replace(/-/g," . ");
-  document.getElementById("ageLine").innerHTML=`试验第 <b>${da}</b> 天 · ${da} 日龄`;
+  const da2=Math.floor((new Date(todayStr()+"T00:00:00")-START2)/86400000)+1;
+  document.getElementById("ageLine").innerHTML=`7/8号第 <b>${da}</b> 天 · 18/19号第 <b>${da2}</b> 天`;
   const maxRate=Math.max(...SHEDS.map(s=>stat(s).rate),5);
   document.getElementById("shedGrid").innerHTML=SHEDS.map(s=>{
     const st=stat(s), c=SHED_COLOR[s], pad=s.padStart(2,"0");
-    const note = s==="18" ? "16 日龄起才有记录，日均死亡约 10 只，高于同期其他棚" :
-                 (st.notes.length? st.notes.map(n=>`${n.day}日龄：${n.abnormal}`).join("；") : "");
+    const note = CARD_NOTE[s] || "";
     return `<div class="shed-card" style="--sc:${c}">
-      <div class="no-row"><div class="no">${pad}<small>号棚</small></div><div class="tag-date">初始 3,900</div></div>
+      <div class="no-row"><div class="no">${pad}<small>号棚</small></div><div class="tag-date">初始 ${SHED_INIT[s].toLocaleString()}</div></div>
       <div class="sub">记录至 ${st.maxDay||"—"} 日龄 · ${st.lastDate||"暂无数据"}</div>
       <div class="rate-row">
         <div class="rate-big">${st.rate.toFixed(2)}%<small>累计死淘率</small></div>
       </div>
       <div class="bar-track"><div class="bar-fill" style="width:${(st.rate/maxRate*100).toFixed(1)}%"></div></div>
       <div class="shed-nums">
-        <span><b>${st.death}</b>死亡</span><span><b>${st.cull}</b>淘汰</span><span>现存约 <b>${INIT-st.total}</b></span>
+        <span><b>${st.death}</b>死亡</span><span><b>${st.cull}</b>淘汰</span><span>现存约 <b>${SHED_INIT[s]-st.total}</b></span>
       </div>
       ${note?`<div class="shed-note">${note}</div>`:""}
     </div>`;
@@ -402,7 +359,7 @@ function renderCharts(){
   const gridColor='rgba(28,37,32,.06)';
   const ds=SHEDS.map(s=>({
     label:s+"号棚", borderColor:SHED_COLOR[s], backgroundColor:SHED_COLOR[s],
-    data:labels.map(d=>{const p=cumSeries(s).find(x=>x.day===d); return p?+(p.cum/INIT*100).toFixed(2):null;}),
+    data:labels.map(d=>{const p=cumSeries(s).find(x=>x.day===d); return p?+(p.cum/SHED_INIT[s]*100).toFixed(2):null;}),
     tension:.35, spanGaps:true, pointRadius:2.5, pointHoverRadius:5, borderWidth:2
   }));
   if(cumChart) cumChart.destroy();
@@ -437,10 +394,10 @@ function renderTable(){
       <td style="font-family:var(--num);font-weight:700">${r.day}</td><td style="font-family:var(--num)">${r.date||""}</td>
       <td class="edit-hint" ce="death">${r.death}</td><td class="edit-hint" ce="cull">${r.cull}</td>
       <td class="edit-hint" ce="feed">${r.feed||""}</td><td class="edit-hint" ce="abnormal">${r.abnormal||""}</td>
-      <td class="cum-rate">${(cum/INIT*100).toFixed(2)}%</td><td class="cum-rate">${cum}</td>
+      <td class="cum-rate">${(cum/SHED_INIT[activeShed]*100).toFixed(2)}%</td><td class="cum-rate">${cum}</td>
       <td><span style="cursor:pointer;color:#c4c7c1" onclick="delRow(${r.day})" onmouseover="this.style.color='#b6432c'" onmouseout="this.style.color='#c4c7c1'">✕</span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="9" style="color:var(--sub);padding:26px 0">暂无数据，点击下方「补录一行」开始记录（19号棚当前为空）</td></tr>`;
+  }).join("") || `<tr><td colspan="9" style="color:var(--sub);padding:26px 0">暂无数据，点击下方「补录一行」开始记录</td></tr>`;
   document.getElementById("dataTable").innerHTML=
     `<table><thead><tr><th>日龄</th><th>日期</th><th>死亡(只)</th><th>淘汰(只)</th><th>投料(包)</th><th>异常/备注</th><th>累计死淘率</th><th>累计死淘(只)</th><th>删</th></tr></thead><tbody>${body}</tbody></table>`;
   document.querySelectorAll('td[ce]').forEach(td=>{
@@ -458,7 +415,17 @@ function renderTable(){
 function addRow(){
   const rows=D.sheds[activeShed].rows;
   const max=Math.max(0,...rows.map(r=>r.day));
-  rows.push({day:max+1,date:dateOf(max+1),death:0,cull:0,feed:"",abnormal:""});
+  let nextDate;
+  if(rows.length){
+    const dates=rows.map(r=>(r.date||"")).sort();
+    const last=dates[dates.length-1];
+    const yr=last.startsWith("12")?2026:2027;
+    const dt=new Date(yr+"-"+last+"T00:00:00"); dt.setDate(dt.getDate()+1);
+    nextDate=String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+  } else {
+    nextDate=activeShed==="18"||activeShed==="19"?"12-18":"12-04";
+  }
+  rows.push({day:max+1,date:nextDate,death:0,cull:0,feed:"",abnormal:""});
   save(); renderAll(false); toast("已补录 "+(max+1)+" 日龄行");
 }
 function delRow(day){
@@ -514,7 +481,7 @@ function renderTimeline(){
       if(t>=15 && !D.events.some(e=>e.type==="alert"&&e.shed===s&&e.date===dt)){
         const cum=cumSeries(s).find(x=>x.day===r.day);
         auto.push({date:dt,shed:s,type:"alert",isAuto:true,
-          text:`单日死淘 ${t} 只（死 ${r.death||0} / 淘 ${r.cull||0}）${r.abnormal?"，"+r.abnormal:""} · 累计死淘率 ${((cum?cum.cum:0)/INIT*100).toFixed(2)}%`});
+          text:`单日死淘 ${t} 只（死 ${r.death||0} / 淘 ${r.cull||0}）${r.abnormal?"，"+r.abnormal:""} · 累计死淘率 ${((cum?cum.cum:0)/SHED_INIT[s]*100).toFixed(2)}%`});
       }
     }
   }
@@ -525,7 +492,7 @@ function renderTimeline(){
   ].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   document.getElementById("timeline").innerHTML=all.map(e=>{
     const c=e.type==="alert"?"var(--rust)":e.type==="warn"?"var(--ochre)":e.type==="med"?"var(--plum)":"var(--pine)";
-    const sLabel=(e.shed==="全部"||!e.shed)?"四棚":e.shed+" 号棚";
+    const sLabel=(e.shed==="全部"||!e.shed)?"四棚":(/^\d+$/.test(String(e.shed))?e.shed+" 号棚":e.shed);
     const evIdx=e._t==="event"&&!e.isAuto?D.events.findIndex(x=>x.date===e.date&&x.text===e.text&&x.shed===e.shed):-1;
     return `<div class="tl-item" data-type="${e.type}">
       <div class="tl-date">${(e.date||"").slice(5).replace("-"," / ")}<span class="dow">${e.date?dowStr(e.date):""}${e.date===todayStr()?" · 今天":""}</span></div>
@@ -594,7 +561,7 @@ function renderWeather(){
   const histDates=[],tmax=[],tmin=[];
   dates.forEach((dt,j)=>{if(dt<todayStr()&&dt>="2026-12-04"){histDates.push(dt);tmax.push(d.temperature_2m_max[j]);tmin.push(d.temperature_2m_min[j]);}});
   const dailyDeath=histDates.map(dt=>SHEDS.reduce((sum,s)=>{
-    const r=D.sheds[s].rows.find(x=>x.date===dt); return sum+(r?(+r.death||0)+(+r.cull||0):0);
+    const r=D.sheds[s].rows.find(x=>x.date===dt.slice(5)); return sum+(r?(+r.death||0)+(+r.cull||0):0);
   },0));
   if(wxChart) wxChart.destroy();
   wxChart=new Chart(document.getElementById("wxChart"),{
@@ -640,8 +607,8 @@ function importJSON(ev){
   rd.readAsText(f); ev.target.value="";
 }
 function resetAll(){
-  if(!confirm("将清空本浏览器中的全部修改，恢复为 12-26 记录表初始数据。继续？")) return;
-  D=JSON.parse(JSON.stringify(D0)); save(); renderAll(); toast("已恢复初始数据");
+  if(!confirm("将清空本浏览器中的全部修改，恢复为 12-29 最新记录表初始数据。继续？")) return;
+  D=JSON.parse(JSON.stringify(D0)); D._seedVer=SEED_VER; save(); renderAll(); toast("已恢复初始数据");
 }
 function renderAll(full=true){
   renderSheds(); renderTabs(); renderTable(); renderMeds(); renderTimeline(); renderSensor(null); renderCharts();
